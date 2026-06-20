@@ -33,9 +33,9 @@ def Superposition_3_ondes(x, k0, dk, A=1.0):
     return psi1 + psi2 + psi3
 
 
-# Calcul de l'enveloppe de la superposition (A * cos(dk*x/2))
+# Calcul de l'enveloppe de la superposition 
 def Envelope(x, A=1.0, dk=1.0):
-    return A * np.abs(np.cos(dk * x / 2))
+    return A * np.abs(1 + np.cos(dk * x / 2))
 
 
 # Représentation graphique
@@ -67,9 +67,11 @@ def Plot_plane_wave():
 # Représente la superposition de 3 ondes planes et son enveloppe
 
 def Plot_superposition():
-    x = np.linspace(-30, 30, 2000)
     k0, dk = 2.0, 0.5
     A = 1.0
+    x_min = -pi / dk
+    x_max = pi / dk
+    x = np.linspace(x_min, x_max, 2000)
     
 # Calcul de 3 ondes individuelles
 
@@ -98,7 +100,7 @@ def Plot_superposition():
     plt.legend()
     plt.grid(True)
     plt.title('Superposition de 3 ondes planes et son enveloppe')
-    plt.xlim(-30, 30)
+    plt.xlim(x_min, x_max)
     plt.show()
 
 # Execution 
