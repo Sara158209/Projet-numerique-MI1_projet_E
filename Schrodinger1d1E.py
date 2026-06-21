@@ -1,9 +1,5 @@
 # Partie 3 : Resolution numerique de l'equation de Schrodinger 1D
 
-# Ce qu'on fait :
-#   - section 3.1 : on teste nos fonctions de derivation numerique sur f(x) = x^2
-#   - section 3.2 : on resout Schrodinger avec Crank-Nicolson et on compare a la solution analytique
-
 import numpy as np
 from numpy import pi
 import matplotlib.pyplot as plt
@@ -17,13 +13,10 @@ MASS = 1.0
 
 
 
-# SECTION 3.1 - derivees numeriques
+# 3.1 - derivees numeriques
 
 def derivee_premiere(f, dx):
-    """
-    Calcule la derivee premiere par differences finies centrees (ordre 2).
-    Aux bords on utilise une difference avant/arriere (ordre 1).
-    """
+   
     n = len(f)
     df = np.zeros(n, dtype=f.dtype)
 
@@ -40,10 +33,7 @@ def derivee_premiere(f, dx):
 
 
 def derivee_seconde(f, dx):
-    """
-    Calcule la derivee seconde par differences finies centrees (ordre 2).
-    Formule : f''(x) ~ [f(x+dx) - 2*f(x) + f(x-dx)] / dx^2
-    """
+
     n = len(f)
     d2f = np.zeros(n, dtype=f.dtype)
 
@@ -57,11 +47,8 @@ def derivee_seconde(f, dx):
 
 
 def test_derivees(afficher=True):
-    """
-    Teste les deux fonctions de derivation sur f(x) = x^2
-    dont on connait les derivees analytiques : f'(x) = 2x et f''(x) = 2
-    """
-    print("\n--- Test derivees numeriques (f(x) = x^2) ---")
+   
+    print("\n Test derivees numeriques (f(x) = x^2) ")
 
     x  = np.linspace(1.0, 5.0, 500)
     dx = x[1] - x[0]
@@ -117,11 +104,11 @@ def test_derivees(afficher=True):
     plt.show()
 
 
-# SECTION 3.2 - schema de Crank-Nicolson
+# 3.2 - schema de Crank-Nicolson
 
 def construire_matrices_CN(nx, dx, dt, V):
     """
-    Construit les matrices A et B (format creux) du schema de Crank-Nicolson.
+    Construit les matrices A et B du schema de Crank-Nicolson.
 
     nx : nb de points en espace
     dx : pas d'espace
@@ -144,14 +131,10 @@ def construire_matrices_CN(nx, dx, dt, V):
     return A, B
 
 
-def resoudre_schrodinger(x, t_array, psi0, V, save_every=1):
-    """
-    Resout l'equation de Schrodinger 1D par Crank-Nicolson.
+#    Resout l'equation de Schrodinger 1D par Crank-Nicolson.
 
-    Retourne :
-      - psi_sauvegarde : tableau 2D (n_frames, nx) avec les etats successifs
-      - t_sauvegarde   : les instants correspondants
-    """
+def resoudre_schrodinger(x, t_array, psi0, V, save_every=1):
+
     nx = len(x)
     nt = len(t_array)
     dx = x[1] - x[0]
@@ -161,6 +144,7 @@ def resoudre_schrodinger(x, t_array, psi0, V, save_every=1):
 
     # on ne sauvegarde qu'un pas sur save_every pour eviter de saturer la memoire
     indices_save = np.arange(0, nt, save_every)
+    
     # on convertit en set pour que le "if n in indices_save" soit rapide
     indices_save_set = set(indices_save)
 
@@ -185,14 +169,7 @@ def resoudre_schrodinger(x, t_array, psi0, V, save_every=1):
 # Paquet d'ondes gaussien analytique (solution de reference, particule libre)
 
 def paquet_gaussien(x, t, k0=1.0, sigma=2.0, x0=0.0):
-    """
-    Solution analytique exacte du paquet d'ondes gaussien pour V=0.
-
-    Formule :
-      psi(x,t) = (2*pi*sigma^2)^(-1/4) * (1 + i*hbar*t/(m*sigma^2))^(-1/2)
-                 * exp[ i*k0*(x-x0) - (x - centre)^2 / (4*sigma^2*alpha) + phase ]
-    avec alpha = 1 + i*hbar*t/(m*sigma^2)
-    """
+    
     sigma2 = sigma**2
     alpha  = 1.0 + 1j * HBAR * t / (MASS * sigma2)
 
@@ -202,9 +179,9 @@ def paquet_gaussien(x, t, k0=1.0, sigma=2.0, x0=0.0):
 
     return prefacteur * np.exp(-(x - centre)**2 / (4.0 * sigma2 * alpha) + phase)
 
+# Calcul de la norme de psi avec la methode Simpson
 
 def calculer_norme(psi, x):
-    """Calcule la norme de psi : integrale de |psi|^2 dx par la methode de Simpson."""
     return scipy.integrate.simpson(np.abs(psi)**2, x)
 
 # Comparaison numerique vs analytique
@@ -214,15 +191,15 @@ def comparer_numerique_analytique(k0=3.0, sigma=2.0, x0=-15.0):
     Lance la simulation (V=0) et compare avec la solution analytique a plusieurs instants.
     Affiche aussi l'erreur L2 pour chaque instant.
     """
-    print("\n=== Section 3.2 - Comparaison numerique / analytique (V = 0) ===")
+    print("\n3.2 - Comparaison numerique / analytique (V = 0) ")
 
-    # grille espace — plus fine pour reduire la dispersion numerique
+    # grille espace plus fine pour reduire la dispersion numerique
     X_MIN, X_MAX = -40.0, 80.0
     N_X = 3000
     x   = np.linspace(X_MIN, X_MAX, N_X)
     dx  = x[1] - x[0]
 
-    # grille temps — pas plus petit pour plus de precision
+    # grille temps pas plus petit pour plus de precision
     dt    = 0.01
     T_MAX = 8.0
     nt    = int(T_MAX / dt) + 1
@@ -232,6 +209,7 @@ def comparer_numerique_analytique(k0=3.0, sigma=2.0, x0=-15.0):
     print(f"  Grille temps  : nt = {nt},  dt = {dt:.4f},  T = {T_MAX}")
 
     # condition initiale = paquet gaussien a t=0
+    
     psi0  = paquet_gaussien(x, t=0.0, k0=k0, sigma=sigma, x0=x0)
     norm0 = calculer_norme(psi0, x)
     print(f"  Norme initiale : {norm0:.8f}")
@@ -252,7 +230,7 @@ def comparer_numerique_analytique(k0=3.0, sigma=2.0, x0=-15.0):
     # constrained_layout evite la superposition des titres
     fig, axes = plt.subplots(len(indices), 1, figsize=(12, 3.5 * len(indices)),
                              sharex=True, constrained_layout=True)
-    fig.suptitle("Section 3.2 - Evolution du paquet d'ondes gaussien (V = 0)\n"
+    fig.suptitle("3.2 - Evolution du paquet d'ondes gaussien (V = 0)\n"
                  "Crank-Nicolson (rouge) vs Analytique (bleu)", fontsize=12)
 
     print("\n  Erreur L2 a chaque instant :")
@@ -278,12 +256,10 @@ def comparer_numerique_analytique(k0=3.0, sigma=2.0, x0=-15.0):
     plt.show()
 
 
-# Animation numerique vs analytique
+# Animation numerique vs analytique de la densite de probabilite pour V=0
 
 def animer(k0=3.0, sigma=2.0, x0=-15.0, t_max=8.0, n_frames=200):
-    """
-    Anime la densite de probabilite numerique vs analytique pour V=0.
-    """
+   
     X_MIN, X_MAX = -40.0, 80.0
     N_X = 3000
     x   = np.linspace(X_MIN, X_MAX, N_X)
@@ -348,16 +324,12 @@ def animer(k0=3.0, sigma=2.0, x0=-15.0, t_max=8.0, n_frames=200):
     plt.show()
 
 
-# MAIN
+# Execution
 
 if __name__ == "__main__":
 
-    print("=" * 60)
-    print("SECTION 3.1 - derivation numerique")
-    print("=" * 60)
+    print("3.1 - derivation numerique")
     test_derivees(afficher=True)
 
-    print("\n" + "=" * 60)
-    print("SECTION 3.2 - resolution equation de Schrodinger")
-    print("=" * 60)
+    print("3.2 - resolution equation de Schrodinger")
     comparer_numerique_analytique(k0=3.0, sigma=2.0, x0=-15.0)
